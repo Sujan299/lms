@@ -13,7 +13,6 @@ const LogoutButton: React.FC<LogoutButtonProps> = ({
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    // Clear all local storage
     localStorage.removeItem("token");
     localStorage.removeItem("user_id");
     localStorage.removeItem("authority_id");
@@ -21,7 +20,6 @@ const LogoutButton: React.FC<LogoutButtonProps> = ({
     localStorage.removeItem("admin_id");
     localStorage.removeItem("user_type");
     
-    // Redirect to login
     navigate(redirectPath);
   };
 

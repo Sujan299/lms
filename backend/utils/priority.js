@@ -1,11 +1,17 @@
 
 const LEAVE_PRIORITIES = {
-  'Sick Leave': 1,        
-  'Medical Leave': 2,     
-  'Maternity Leave': 3, 
-  'Casual Leave': 4,     
-  'Other': 5              
+  'Emergency Leave': 1,
+  'Medical Leave': 2,
+  'Maternity/Paternity Leave': 3,
+  'Family Leave': 4,
+  'Examination Leave': 5,
+  'Academic Leave': 6,
+  'Casual Leave': 7,
+  'Festival Leave': 8,
+  'Vacation Leave': 9,
+  'Project/Research Leave': 10
 };
+
 
 /**
  * Get priority level for a leave type

@@ -131,13 +131,11 @@ const Dashboard = () => {
       <div className="w-[100vw] mx-auto py-8 px-32">
         <Toaster />
         
-        {/* Header */}
         <div className="flex justify-between items-center mb-8">
           <h2 className="text-3xl font-bold text-gray-800">Super Admin Dashboard</h2>
           <LogoutButton redirectPath="/superadmin/login" />
         </div>
 
-        {/* Tabs */}
         <div className="bg-white rounded-xl shadow-lg mb-6">
           <div className="flex border-b border-gray-200">
             <button
@@ -173,7 +171,6 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Tab Content */}
         {activeTab === 'create' && (
           <div className="bg-white rounded-xl shadow-lg p-6">
             <h3 className="text-xl font-semibold mb-4">Create Authority User</h3>
@@ -230,7 +227,6 @@ const Dashboard = () => {
             <div className="mb-6">
               <h3 className="text-xl font-semibold mb-4">Authority Users</h3>
               
-              {/* Search and Filter */}
               <div className="flex flex-col sm:flex-row gap-4 mb-4">
                 <div className="flex-1">
                   <SearchBar
@@ -312,7 +308,6 @@ const Dashboard = () => {
                   </div>
                 )}
 
-                {/* Pagination */}
                 {pagination && pagination.totalPages > 1 && (
                   <div className="mt-6">
                     <Pagination

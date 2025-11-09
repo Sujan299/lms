@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Toaster, toast } from "react-hot-toast";
 import api from "../../../services/api";
@@ -6,7 +6,7 @@ import LogoutButton from "../../../components/common/LogoutButton";
 import SearchBar from "../../../components/common/SearchBar";
 import Pagination from "../../../components/common/Pagination";
 import FilterDropdown from "../../../components/common/FilterDropdown";
-import ChatButton from "../../../components/chat/ChatButton";
+// import ChatButton from "../../../components/chat/ChatButton";
 import ChatModal from "../../../components/chat/ChatModal";
 import ChatList from "../../../components/chat/ChatList";
 import type { Leave, PaginationMeta } from "../../../utils/types";
@@ -23,23 +23,20 @@ const AuthorityDashboard = () => {
   const [activeTab, setActiveTab] = useState<'applications' | 'history' | 'chats'>('applications');
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [isChatModalOpen, setIsChatModalOpen] = useState(false);
-  const [authorityId, setAuthorityId] = useState<string | null>(null);
+  const [_, setAuthorityId] = useState<string | null>(null);
 
-  // NEW: remarks modal state
   const [isRemarksModalOpen, setIsRemarksModalOpen] = useState(false);
   const [remarksForLeaveId, setRemarksForLeaveId] = useState<string | null>(null);
   const [remarksForStatus, setRemarksForStatus] = useState<string | null>(null);
   const [remarksText, setRemarksText] = useState<string>('');
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
-  // NEW: date modal state
   const [isDateModalOpen, setIsDateModalOpen] = useState(false);
   const [dateModalLeaveId, setDateModalLeaveId] = useState<string | null>(null);
   const [newFromDate, setNewFromDate] = useState('');
   const [newToDate, setNewToDate] = useState('');
   const [isUpdatingDates, setIsUpdatingDates] = useState(false);
 
-  // Fetch authority profile to get name and ID
   useEffect(() => {
     const fetchProfile = async () => {
       try {
@@ -58,32 +55,33 @@ const AuthorityDashboard = () => {
     fetchProfile();
   }, [navigate]);
 
-  const handleRequestChat = async (leave: Leave) => {
-    try {
-      const authId = localStorage.getItem("authority_id");
-      if (!authId) {
-        toast.error('Authority ID not found');
-        return;
-      }
+  // const handleRequestChat = async (leave: Leave) => {
+  //   try {
+  //     const authId = localStorage.getItem("authority_id");
+  //     if (!authId) {
+  //       toast.error('Authority ID not found');
+  //       return;
+  //     }
 
-      const res = await api.post('/chat/request', {
-        studentId: leave.userId || typeof leave.userId === 'object' ? (leave.userId as any)?._id : leave.userId,
-        authorityId: authId,
-        leaveId: leave._id || leave.id,
-        requestedBy: 'authority'
-      });
+  //     const res = await api.post('/chat/request', {
+  //       studentId: leave.userId || typeof leave.userId === 'object' ? (leave.userId as any)?._id : leave.userId,
+  //       authorityId: authId,
+  //       leaveId: leave._id || leave.id,
+  //       requestedBy: 'authority',
+  //       instantAccept: true
+  //     });
 
-      if (res.data.success) {
-        toast.success('Chat request sent!');
-        if (res.data.chat?._id) {
-          setSelectedChatId(res.data.chat._id);
-          setIsChatModalOpen(true);
-        }
-      }
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Failed to request chat');
-    }
-  };
+  //     if (res.data.success) {
+  //       toast.success('Chat request sent!');
+  //       if (res.data.chat?._id) {
+  //         setSelectedChatId(res.data.chat._id);
+  //         setIsChatModalOpen(true);
+  //       }
+  //     }
+  //   } catch (err: any) {
+  //     toast.error(err.response?.data?.message || 'Failed to request chat');
+  //   }
+  // };
 
   const fetchApplications = async (page: number = 1, status: string = 'all', priority: string = 'all', search: string = '') => {
     try {
@@ -105,8 +103,11 @@ const AuthorityDashboard = () => {
         params.append('search', search);
       }
 
-      // Use the correct endpoint: /api/leaves/authority-applications (not /api/auth/authority-applications)
       const res = await api.get(`/leaves/authority-applications?${params.toString()}`);
+
+      console.log(res, 
+        "This is the response....."
+      )
       
       if (res.data.success) {
         setApplications(res.data.leaves || []);
@@ -127,7 +128,6 @@ const AuthorityDashboard = () => {
     if (activeTab === 'applications') {
       fetchApplications(currentPage, filterStatus, filterPriority, searchTerm);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage, filterStatus, filterPriority, searchTerm, activeTab]);
 
   const fetchHistory = async (page: number = 1, status: string = 'all', search: string = '') => {
@@ -167,7 +167,6 @@ const AuthorityDashboard = () => {
     if (activeTab === 'history') {
       fetchHistory(currentPage, filterStatus, searchTerm);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage, filterStatus, searchTerm, activeTab]);
 
   const openRemarksModal = (leaveId: string, status: string) => {
@@ -208,7 +207,6 @@ const AuthorityDashboard = () => {
     }
   };
 
-  // Add these functions
   const openDateModal = (leaveId: string, currentFromDate: string, currentToDate: string) => {
     setDateModalLeaveId(leaveId);
     setNewFromDate(new Date(currentFromDate).toISOString().split('T')[0]);
@@ -224,7 +222,6 @@ const AuthorityDashboard = () => {
     setIsUpdatingDates(false);
   };
   
-  // Update your handleDateUpdate function
   const handleDateUpdate = async (leaveId: string, fromDate: string, toDate: string) => {
     try {
       setIsUpdatingDates(true);
@@ -288,7 +285,6 @@ const AuthorityDashboard = () => {
       <div className="w-[100vw] mx-auto py-8 px-32">
         <Toaster />
 
-        {/* REMARKS MODAL */}
         {isRemarksModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
             <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl overflow-hidden">
@@ -330,7 +326,6 @@ const AuthorityDashboard = () => {
           </div>
         )}
 
-        {/* DATE MODAL */}
         {isDateModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
             <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl overflow-hidden">
@@ -391,13 +386,11 @@ const AuthorityDashboard = () => {
           </div>
         )}
 
-        {/* Header */}
         <div className="flex justify-between items-center mb-8">
           <h2 className="text-3xl font-bold text-gray-800">Authority Dashboard</h2>
           <LogoutButton redirectPath="/admin/login" />
         </div>
 
-        {/* Tabs */}
         <div className="bg-white rounded-xl shadow-lg mb-6">
           <div className="flex border-b border-gray-200">
             <button
@@ -433,13 +426,11 @@ const AuthorityDashboard = () => {
           </div>
         </div>
 
-        {/* Tab Content */}
         {activeTab === 'applications' && (
           <div className="bg-white rounded-xl shadow-lg p-6">
             <div className="mb-6">
               <h3 className="text-xl font-semibold mb-4">Leave Applications</h3>
               
-              {/* Search and Filters */}
               <div className="flex flex-col sm:flex-row gap-4 mb-4">
                 <div className="flex-1">
                   <SearchBar
@@ -525,7 +516,6 @@ const AuthorityDashboard = () => {
                             <>
                               <button
                                 className="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition font-semibold"
-                                // Replace prompt with modal opener
                                 onClick={() => openRemarksModal(app._id || '', "Approved")}
                               >
                                 Approve
@@ -556,7 +546,6 @@ const AuthorityDashboard = () => {
                   </div>
                 )}
 
-                {/* Pagination */}
                 {pagination && pagination.totalPages > 1 && (
                   <div className="mt-6">
                     <Pagination
@@ -585,7 +574,6 @@ const AuthorityDashboard = () => {
                 setSelectedChatId(null);
               }}
             />
-            {/* hello world */}
           </div>
         )}
 
@@ -594,7 +582,6 @@ const AuthorityDashboard = () => {
             <div className="mb-6">
               <h3 className="text-xl font-semibold mb-4">Activity History</h3>
               
-              {/* Search and Filters */}
               <div className="flex flex-col sm:flex-row gap-4 mb-4">
                 <div className="flex-1">
                   <SearchBar
@@ -668,7 +655,6 @@ const AuthorityDashboard = () => {
                   </div>
                 )}
 
-                {/* Pagination */}
                 {pagination && pagination.totalPages > 1 && (
                   <div className="mt-6">
                     <Pagination

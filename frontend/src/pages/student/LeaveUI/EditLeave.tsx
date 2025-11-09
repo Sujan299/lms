@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
@@ -9,12 +9,18 @@ import axios from "axios";
 import type { Leave } from "../../../utils/types";
 
 const leaveTypes = [
-  "Sick Leave",
-  "Casual Leave",
+  "Emergency Leave",
   "Medical Leave",
-  "Maternity Leave",
-  "Other",
+  "Maternity/Paternity Leave",
+  "Family Leave",
+  "Examination Leave",
+  "Academic Leave",
+  "Casual Leave",
+  "Festival Leave",
+  "Vacation Leave",
+  "Project/Research Leave",
 ];
+
 
 const EditLeave = () => {
   const navigate = useNavigate();
@@ -35,7 +41,6 @@ const EditLeave = () => {
       return;
     }
 
-    // Fetch authorities
     const fetchAuthorities = async () => {
       try {
         const res = await axios.get("http://localhost:5000/api/authority/all");

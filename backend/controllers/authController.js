@@ -5,14 +5,12 @@ const cloudinary = require('../config/cloudinary');
 const { hashPassword, comparePassword } = require('../utils/password');
 const { authenticate } = require('../middleware/auth');
 
-// Utility to generate random 6-digit OTP
 const generateOtp = () => Math.floor(100000 + Math.random() * 900000).toString();
 
 exports.registerUser = async (req, res) => {
   try {
     const { name, className, rollNumber, phone, email, password } = req.body;
     
-    // Check if user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ 
@@ -21,10 +19,8 @@ exports.registerUser = async (req, res) => {
       });
     }
 
-    // Hash password
     const hashedPassword = await hashPassword(password);
 
-    // Upload image to cloudinary if present
     let profileImage = {};
     if (req.file) {
       try {
@@ -46,8 +42,6 @@ exports.registerUser = async (req, res) => {
     }
 
     const otp = generateOtp();
-    
-    // Create new user
     const user = new User({
       name,
       className,
@@ -60,12 +54,10 @@ exports.registerUser = async (req, res) => {
     });
 
     await user.save();
-
-    // Return OTP in response (in production, send via email/SMS)
     res.status(201).json({ 
       success: true, 
       message: "Registration successful. Please verify your email with the OTP sent.",
-      otp: otp // For development - remove in production
+      otp: otp 
     });
 
   } catch (error) {
@@ -104,12 +96,9 @@ exports.verifyOtp = async (req, res) => {
         message: "Invalid OTP"
       });
     }
-
-    // Verify user
     user.verified = true;
     await user.save();
 
-    // Generate JWT token
     const token = jwt.sign(
       { userId: user._id, email: user.email },
       process.env.JWT_SECRET,
@@ -147,10 +136,7 @@ exports.login = async (req, res) => {
         message: "Email and password are required"
       });
     }
-
-    // Find user by email
     const user = await User.findOne({ email });
-
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -158,7 +144,6 @@ exports.login = async (req, res) => {
       });
     }
 
-    // Check password
     const isPasswordValid = await comparePassword(password, user.password);
     
     if (!isPasswordValid) {
@@ -167,23 +152,17 @@ exports.login = async (req, res) => {
         message: "Invalid email or password"
       });
     }
-
-    // Check if verified
     if (!user.verified) {
       return res.status(403).json({
         success: false,
         message: "Please verify your email first"
       });
     }
-
-    // Generate JWT token
     const token = jwt.sign(
       { userId: user._id, email: user.email },
       process.env.JWT_SECRET,
       { expiresIn: "24h" }
     );
-
-    // Login success
     return res.status(200).json({
       success: true,
       message: "Login successful",
@@ -260,7 +239,6 @@ exports.authorityLogin = async (req, res) => {
       });
     }
 
-    // Find authority by email
     const authority = await Authority.findOne({ email });
     if (!authority) {
       return res.status(401).json({
@@ -269,7 +247,6 @@ exports.authorityLogin = async (req, res) => {
       });
     }
 
-    // Check password
     const isPasswordValid = await comparePassword(password, authority.password);
     
     if (!isPasswordValid) {
@@ -279,7 +256,6 @@ exports.authorityLogin = async (req, res) => {
       });
     }
 
-    // Generate JWT token
     const token = jwt.sign(
       { authorityId: authority._id, role: authority.role, name: authority.name },
       process.env.JWT_SECRET,

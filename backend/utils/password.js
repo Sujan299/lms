@@ -1,31 +1,57 @@
-const bcrypt = require('bcrypt');
 
-const SALT_ROUNDS = 10;
+
+const crypto = require('crypto');
+
+const SALT_LENGTH = 16;
+const ITERATIONS = 10000;
+const HASH_LENGTH = 64;
+const DIGEST = 'sha512';
 
 /**
  * Hash a plain text password
  * @param {string} password - Plain text password
- * @returns {Promise<string>} Hashed password
+ * @returns {Promise<string>} Hashed password with salt (format: hash:salt)
  */
 const hashPassword = async (password) => {
   try {
-    const salt = await bcrypt.genSalt(SALT_ROUNDS);
-    const hashed = await bcrypt.hash(password, salt);
-    return hashed;
+    // Generate a random salt
+    const salt = crypto.randomBytes(SALT_LENGTH).toString('hex');
+    
+    // Hash the password with the salt
+    const hash = crypto.pbkdf2Sync(
+      password,
+      salt,
+      ITERATIONS,
+      HASH_LENGTH,
+      DIGEST
+    ).toString('hex');
+
+    // Return the hash and salt combined
+    return `${hash}:${salt}`;
   } catch (error) {
     throw new Error('Password hashing failed');
   }
 };
 
 /**
- * Compare a plain text password with a hashed password
- * @param {string} plainPassword - Plain text password
- * @param {string} hashedPassword - Hashed password from database
+ * Compare a plain text password with a stored hash
+ * @param {string} plainPassword - Plain text password to verify
+ * @param {string} storedHash - Previously hashed password (format: hash:salt)
  * @returns {Promise<boolean>} True if passwords match
  */
-const comparePassword = async (plainPassword, hashedPassword) => {
+const comparePassword = async (plainPassword, storedHash) => {
   try {
-    return await bcrypt.compare(plainPassword, hashedPassword);
+    const [originalHash, salt] = storedHash.split(':');
+
+    const hash = crypto.pbkdf2Sync(
+      plainPassword,
+      salt,
+      ITERATIONS,
+      HASH_LENGTH,
+      DIGEST
+    ).toString('hex');
+
+    return hash === originalHash;
   } catch (error) {
     throw new Error('Password comparison failed');
   }

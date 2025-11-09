@@ -10,9 +10,9 @@ interface ChatButtonProps {
 }
 
 const ChatButton: React.FC<ChatButtonProps> = ({ 
-  leave, 
-  authorityId, 
-  authorityName,
+  // leave, 
+  // authorityId, 
+  // authorityName,
   onChatClick,
   className = "" 
 }) => {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CalendarDaysIcon, ClockIcon, DocumentCheckIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import api from "../../../services/api";
@@ -15,7 +15,6 @@ const Dashboard = () => {
     profileImage: { url: "" }
   });
 
-  // Add new states for leaves and stats
   const [leaveStats, setLeaveStats] = useState({
     total: 0,
     approved: 0,
@@ -31,7 +30,6 @@ const Dashboard = () => {
         
         setUserData(res.data.user);
         console.log("Fetched user data:", res.data.user);
-        // Update localStorage with user_id from response
         if (res.data.user._id) {
           localStorage.setItem("user_id", res.data.user._id);
         }
@@ -40,7 +38,6 @@ const Dashboard = () => {
       }
     } catch (err: any) {
       if (err.response?.status === 401) {
-        // Token expired, redirect to login
         navigate("/login");
       } else {
         toast.error("Failed to fetch user data");
@@ -49,21 +46,18 @@ const Dashboard = () => {
     }
   };
 
-  // Fetch leaves data - API now uses authentication middleware to get user ID
   const fetchLeavesData = async () => {
     try {
-      // Fetch leave statistics - no need to pass userId, auth middleware handles it
       const statsRes = await api.get("/leaves/stats");
       
       if (statsRes.data.success) {
         setLeaveStats(statsRes.data.stats);
       }
 
-      // Fetch recent leaves - API returns first 5 by default or use pagination
       const leavesRes = await api.get("/leaves/my-leaves?page=1&limit=5");
 
       if (leavesRes.data.success) {
-        setRecentLeaves(leavesRes.data.leaves); // Get leaves from response
+        setRecentLeaves(leavesRes.data.leaves);
       }
     } catch (err: any) {
       if (err.response?.status === 401) {
@@ -80,7 +74,6 @@ const Dashboard = () => {
     fetchLeavesData();
   }, []);
 
-  // Update stats to use real data
   const stats = [
     { 
       label: "Leaves Applied", 
@@ -122,7 +115,6 @@ const Dashboard = () => {
       <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-blue-50 to-cyan-100">
         <Navbar />
         <div className="w-[80vw] mx-auto py-10 px-4">
-          {/* User Info Card */}
           <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
             <div className="flex items-center space-x-4">
               {userData.profileImage?.url ? (
@@ -147,7 +139,6 @@ const Dashboard = () => {
             </div>
           </div>
 
-          {/* Stats Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             {stats.map((stat) => (
               <div
@@ -163,7 +154,6 @@ const Dashboard = () => {
             ))}
           </div>
 
-          {/* Recent Leaves Table */}
           <div className="bg-white rounded-2xl shadow-lg p-8">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-2xl font-bold text-gray-800">Recent Leave Applications</h2>

@@ -27,7 +27,6 @@ const AppRoutes = () => {
       <div className="min-h-screen flex items-center justify-center bg-gray-100">
         <Routes>
           <Route path='/' element={<Navigate to="/login"/>} />
-          {/* Student routes */}
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Register />} />
           <Route path="/dashboard" element={<PrivateRoute />}>
@@ -46,12 +45,10 @@ const AppRoutes = () => {
             <Route index element={<StudentChatPage />} />
           </Route>
 
-          {/* Admin Routes */}
           <Route path="/admin/login" element={<AuthorityLogin />} />
           <Route path="/admin/authority-dashboard" element={<AuthorityDashboard />} />
           <Route path="/admin/chat" element={<AuthorityChatPage />} />
 
-          {/* super routes */}
           <Route path="/superadmin/login" element={<SuperAdminLogin />} />
           <Route path="/superadmin/dashboard" element={<SuperAdminDashboard />} />
         </Routes>

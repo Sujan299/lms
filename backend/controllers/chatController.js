@@ -1,9 +1,10 @@
 const Chat = require("../models/Chat");
 const { getPaginationMeta, buildSearchQuery } = require('../utils/pagination');
+const simpleEncrypt = require('../utils/simpleEncrypt');
 
 exports.requestChat = async (req, res) => {
   try {
-    const { studentId, authorityId, leaveId, requestedBy } = req.body;
+    const { studentId, authorityId, leaveId, requestedBy, instantAccept } = req.body;
 
     if (!studentId || !authorityId || !requestedBy) {
       return res.status(400).json({
@@ -12,7 +13,6 @@ exports.requestChat = async (req, res) => {
       });
     }
 
-    // Check if chat already exists
     let chat = await Chat.findOne({
       studentId,
       authorityId,
@@ -27,13 +27,12 @@ exports.requestChat = async (req, res) => {
       });
     }
 
-    // Create new chat request
     chat = await Chat.create({
       studentId,
       authorityId,
       leaveId,
       requestedBy,
-      status: 'pending'
+      status: instantAccept ? 'accepted' : 'pending'
     });
 
     res.status(201).json({
@@ -126,17 +125,14 @@ exports.getChats = async (req, res) => {
       });
     }
 
-    // Pagination
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
 
-    // Build query
     const query = userType === 'student'
       ? { studentId: userId }
       : { authorityId: userId };
 
-    // Status filter
     if (req.query.status && req.query.status !== 'all') {
       query.status = req.query.status;
     }
@@ -169,22 +165,35 @@ exports.getChats = async (req, res) => {
 exports.getChatMessages = async (req, res) => {
   try {
     const { chatId } = req.params;
-
     const chat = await Chat.findById(chatId)
       .populate('studentId', 'name email')
       .populate('authorityId', 'name email role');
-
     if (!chat) {
       return res.status(404).json({
         success: false,
         message: "Chat not found"
       });
     }
-
+    const encryptedMessages = (chat.messages || []).map(msg => {
+      const encryptedMsg = msg.message ? simpleEncrypt.encrypt(msg.message) : undefined;
+      let encryptedFile = undefined;
+      if (msg.file && msg.file.data) {
+        encryptedFile = {
+          name: msg.file.name,
+          type: msg.file.type,
+          data: simpleEncrypt.encrypt(msg.file.data),
+        };
+      }
+      return {
+        ...msg.toObject(),
+        message: encryptedMsg,
+        file: encryptedFile,
+      };
+    });
     res.json({
       success: true,
       chat,
-      messages: chat.messages
+      messages: encryptedMessages
     });
   } catch (error) {
     console.error("Get chat messages error:", error);
@@ -198,53 +207,62 @@ exports.getChatMessages = async (req, res) => {
 exports.sendMessage = async (req, res) => {
   try {
     const { chatId } = req.params;
-    const { message } = req.body;
+    const { message, file } = req.body;
     const senderId = req.user?._id;
     const senderType = req.userType;
 
-    if (!senderId || !senderType || !message) {
+    if (!senderId || !senderType || (!message && !file)) {
       return res.status(400).json({
         success: false,
-        message: "Sender ID, sender type, and message are required"
+        message: "Sender ID, sender type, and either message or file are required"
       });
     }
 
     const chat = await Chat.findById(chatId)
       .populate('studentId', 'name')
       .populate('authorityId', 'name');
-
     if (!chat) {
       return res.status(404).json({
         success: false,
         message: "Chat not found"
       });
     }
-
     if (chat.status !== 'accepted') {
       return res.status(400).json({
         success: false,
         message: "Chat must be accepted before sending messages"
       });
     }
-
     const senderName = senderType === 'student'
       ? (chat.studentId?.name || req.user?.name)
       : (chat.authorityId?.name || req.user?.name);
 
+    const storeMsg = message ? simpleEncrypt.decrypt(message) : undefined;
+    let storeFile = undefined;
+    if (file && file.data) {
+      storeFile = {
+        name: file.name,
+        type: file.type,
+        data: simpleEncrypt.decrypt(file.data)
+      };
+    }
     const newMessage = {
       senderId,
       senderType,
       senderName,
-      message
+      message: storeMsg,
+      file: storeFile,
     };
-
     chat.messages.push(newMessage);
     await chat.save();
-
     res.json({
       success: true,
       message: "Message sent successfully",
-      messageData: newMessage
+      messageData: {
+        ...newMessage,
+        message: message || undefined,
+        file: file || undefined,
+      }
     });
   } catch (error) {
     console.error("Send message error:", error);

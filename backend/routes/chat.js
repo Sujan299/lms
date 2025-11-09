@@ -11,7 +11,6 @@ const {
 } = require("../controllers/chatController");
 const { authenticate } = require("../middleware/auth");
 
-// All chat routes require authentication
 router.post("/request", authenticate, requestChat);
 router.post("/accept/:chatId", authenticate, acceptChat);
 router.post("/decline/:chatId", authenticate, declineChat);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeftIcon, PencilIcon } from '@heroicons/react/24/outline';
 import { toast, Toaster } from 'react-hot-toast';
@@ -38,6 +38,8 @@ const MyLeave = () => {
       }
 
       const response = await api.get(`/leaves/my-leaves?${params.toString()}`);
+
+      console.log("Fetch leaves response:", response);
       
       if (response.data.success) {
         setLeaves(response.data.leaves);
@@ -62,7 +64,6 @@ const MyLeave = () => {
   }, [currentPage, filterStatus, searchTerm]);
 
   useEffect(() => {
-    // Fetch authorities for chat requests
     const fetchAuthorities = async () => {
       try {
         const res = await api.get('/authority/all');
@@ -78,7 +79,6 @@ const MyLeave = () => {
 
   const handleRequestChat = async (leave: Leave) => {
     try {
-      // Find authority by name
       const authority = authorities.find((auth: any) => auth.name === (leave.authority || leave.toWhom));
       
       if (!authority) {
@@ -163,7 +163,6 @@ const MyLeave = () => {
       <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-blue-50 to-cyan-100">
         <Navbar />
         <div className="w-[80vw] mx-auto py-10 px-4">
-          {/* Header Section */}
           <div className="mb-8">
             <button
               onClick={() => navigate(-1)}
@@ -183,7 +182,6 @@ const MyLeave = () => {
             </div>
           </div>
 
-          {/* Search and Filter Section */}
           <div className="bg-white rounded-xl shadow-md p-4 mb-6 flex flex-col sm:flex-row gap-4">
             <div className="flex-1">
               <SearchBar
@@ -201,7 +199,6 @@ const MyLeave = () => {
             />
           </div>
 
-          {/* Leave Applications */}
           <div className="space-y-6">
             {leaves.map((leave) => (
               <div key={leave.id || leave._id} className="bg-white rounded-xl shadow-md overflow-hidden">
@@ -284,7 +281,6 @@ const MyLeave = () => {
             )}
           </div>
 
-          {/* Pagination */}
           {pagination && pagination.totalPages > 1 && (
             <div className="mt-8">
               <Pagination

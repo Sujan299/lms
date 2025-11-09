@@ -3,16 +3,13 @@ const { getPaginationMeta, buildSearchQuery } = require('../utils/pagination');
 
 exports.getAllAuthorities = async (req, res) => {
   try {
-    // Pagination
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 50;
     const skip = (page - 1) * limit;
 
-    // Search
     const searchTerm = req.query.search || '';
     const searchQuery = searchTerm ? buildSearchQuery(searchTerm, ['name', 'role']) : {};
 
-    // Filter by role
     const roleFilter = req.query.role && req.query.role !== 'all'
       ? { role: req.query.role }
       : {};

@@ -81,7 +81,6 @@ const ChatList: React.FC<ChatListProps> = ({ onSelectChat }) => {
         <h2 className="text-2xl font-bold text-gray-800">Chats</h2>
       </div>
 
-      {/* Search and Filter */}
       <div className="flex flex-col sm:flex-row gap-4 mb-4">
         <div className="flex-1">
           <SearchBar

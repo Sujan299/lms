@@ -12,13 +12,18 @@ const LeaveSchema = new mongoose.Schema({
   status: { type: String, enum: ["Pending", "Approved", "Rejected"], default: "Pending" },
   appliedAt: { type: Date, default: Date.now },
   confirmationCode: { type: String, required: true },
-  otherAuthority: { type: String }, // For custom authority names
-  otherLeaveType: { type: String }, // For custom leave types
+  otherAuthority: { type: String }, 
+  otherLeaveType: { type: String },
+  document: {
+    name: { type: String },
+    type: { type: String },
+    data: { type: String },
+  },
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  priority: { type: Number, default: 5 }, // 1 = highest, 5 = lowest
+  priority: { type: Number, default: 5 },
   remarks: { type: String },
   reviewedAt: { type: Date },
-  reviewedBy: { type: String }, // Authority name who reviewed
+  reviewedBy: { type: String }, 
 }, { timestamps: true });
 
 module.exports = mongoose.model("Leave", LeaveSchema);

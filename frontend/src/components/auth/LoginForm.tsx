@@ -39,7 +39,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       if (res.data.success) {
         localStorage.setItem("token", res.data.token);
         
-        // Store user data based on response
         if (res.data.user) {
           localStorage.setItem("user_id", res.data.user._id);
           localStorage.setItem("user_type", "student");
@@ -81,7 +80,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         >
           {({ isSubmitting }) => (
             <Form className="space-y-5">
-              {/* Email Field */}
               <div>
                 <label className="block text-gray-700 mb-1 font-medium">Email</label>
                 <div className="relative">
@@ -96,7 +94,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 <ErrorMessage name="email" component="div" className="text-sm text-red-500 mt-1" />
               </div>
 
-              {/* Password Field */}
               <div>
                 <label className="block text-gray-700 mb-1 font-medium">Password</label>
                 <div className="relative">
@@ -111,7 +108,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 <ErrorMessage name="password" component="div" className="text-sm text-red-500 mt-1" />
               </div>
 
-              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={isSubmitting}
@@ -120,7 +116,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 {isSubmitting ? "Logging in..." : "Login"}
               </button>
 
-              {/* Links */}
               <div className="flex flex-col gap-2 text-sm text-center text-gray-600">
                 {showSignupLink && (
                   <p>

@@ -7,7 +7,6 @@ exports.applyLeave = async (req, res) => {
   try {
     const { confirmationCode, ...leaveData } = req.body;
     
-    // Get userId from authenticated user (set by middleware)
     const userId = req.user?._id || req.user?.id;
     
     if (!userId) {
@@ -17,7 +16,6 @@ exports.applyLeave = async (req, res) => {
       });
     }
 
-    // Verify confirmation code
     if (confirmationCode !== "123456") {
       return res.status(400).json({
         success: false,
@@ -25,7 +23,6 @@ exports.applyLeave = async (req, res) => {
       });
     }
 
-    // Get user details
     const user = await User.findById(userId);
     if (!user) {
       return res.status(404).json({
@@ -34,7 +31,6 @@ exports.applyLeave = async (req, res) => {
       });
     }
 
-    // Calculate priority
     const priority = getLeavePriority(leaveData.leaveType || leaveData.otherLeaveType);
 
     const leave = new Leave({
@@ -48,7 +44,8 @@ exports.applyLeave = async (req, res) => {
       confirmationCode,
       priority,
       status: "Pending",
-      appliedAt: new Date()
+      appliedAt: new Date(),
+      document: leaveData.document || undefined,
     });
 
     await leave.save();
@@ -75,7 +72,6 @@ exports.applyLeave = async (req, res) => {
 
 exports.getMyLeaves = async (req, res) => {
   try {
-    // Get userId from authenticated user (set by middleware)
     const userId = req.user?._id || req.user?.id;
     
     if (!userId) {
@@ -85,28 +81,23 @@ exports.getMyLeaves = async (req, res) => {
       });
     }
 
-    // Pagination
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
 
-    // Search
     const searchTerm = req.query.search || '';
     const searchQuery = searchTerm ? buildSearchQuery(searchTerm, ['leaveType', 'reason', 'toWhom']) : {};
 
-    // Filter by status
     const statusFilter = req.query.status && req.query.status !== 'all' 
       ? { status: req.query.status } 
       : {};
 
-    // Build query
     const query = {
       userId,
       ...searchQuery,
       ...statusFilter
     };
 
-    // Get leaves with pagination
     const leaves = await Leave.find(query)
       .sort({ createdAt: -1 })
       .skip(skip)
@@ -224,7 +215,6 @@ exports.updateLeave = async (req, res) => {
       });
     }
 
-    // Only allow editing if status is Pending
     if (leave.status !== "Pending") {
       return res.status(400).json({
         success: false,
@@ -232,7 +222,6 @@ exports.updateLeave = async (req, res) => {
       });
     }
 
-    // Update fields
     if (updateData.leaveType) {
       leave.leaveType = updateData.leaveType === "Other" ? updateData.otherLeaveType : updateData.leaveType;
       leave.priority = getLeavePriority(leave.leaveType);
@@ -262,7 +251,6 @@ exports.updateLeave = async (req, res) => {
 
 exports.getApplicationsForAuthority = async (req, res) => {
   try {
-    // Get authority name from authenticated user (set by middleware)
     const authorityName = req.user?.name;
     
     if (!authorityName) {
@@ -272,26 +260,21 @@ exports.getApplicationsForAuthority = async (req, res) => {
       });
     }
 
-    // Pagination
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
 
-    // Search
     const searchTerm = req.query.search || '';
     const searchQuery = searchTerm ? buildSearchQuery(searchTerm, ['name', 'leaveType', 'reason', 'className', 'rollNumber']) : {};
 
-    // Status filter
     const statusFilter = req.query.status && req.query.status !== 'all' 
       ? { status: req.query.status } 
       : {};
 
-    // Priority filter
     const priorityFilter = req.query.priority 
       ? { priority: parseInt(req.query.priority) } 
       : {};
 
-    // Build query
     const query = {
       toWhom: authorityName,
       ...searchQuery,
@@ -299,9 +282,8 @@ exports.getApplicationsForAuthority = async (req, res) => {
       ...priorityFilter
     };
 
-    // Get leaves
     let leaves = await Leave.find(query)
-      .sort({ priority: 1, createdAt: -1 }) // Sort by priority first, then date
+      .sort({ priority: 1, createdAt: -1 })
       .skip(skip)
       .limit(limit)
       .populate('userId', 'name className rollNumber email phone');
@@ -310,7 +292,6 @@ exports.getApplicationsForAuthority = async (req, res) => {
 
     const pagination = getPaginationMeta(page, limit, total);
 
-    // Sort by priority
     leaves = sortLeavesByPriority(leaves);
 
     res.json({
@@ -438,26 +419,21 @@ exports.getLeaveHistory = async (req, res) => {
       });
     }
 
-    // Pagination
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
 
-    // Search
     const searchTerm = req.query.search || '';
     const searchQuery = searchTerm ? buildSearchQuery(searchTerm, ['leaveType', 'reason', 'name']) : {};
 
-    // Status filter
     const statusFilter = req.query.status && req.query.status !== 'all' 
       ? { status: req.query.status } 
       : {};
 
-    // Build query
     const query = userId 
       ? { userId, ...searchQuery, ...statusFilter }
       : { toWhom: authorityName, ...searchQuery, ...statusFilter };
 
-    // Get leaves
     const leaves = await Leave.find(query)
       .sort({ createdAt: -1 })
       .skip(skip)

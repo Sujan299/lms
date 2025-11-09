@@ -6,7 +6,6 @@ const connectDB = require("./config/database");
 const http = require('http');
 const { Server } = require('socket.io');
 
-// Connect to database
 connectDB();
 
 const authRoutes = require("./routes/auth");
@@ -17,10 +16,8 @@ const chatRoutes = require("./routes/chat");
 
 const app = express();
 
-// Create HTTP server
 const httpServer = http.createServer(app);
 
-// Initialize Socket.IO
 const io = new Server(httpServer, {
   cors: {
     origin: "http://localhost:5173",
@@ -28,7 +25,6 @@ const io = new Server(httpServer, {
   }
 });
 
-// Socket.IO connection handling
 io.on('connection', (socket) => {
   console.log('User connected:', socket.id);
 
@@ -41,7 +37,6 @@ io.on('connection', (socket) => {
   });
 
   socket.on('send-message', async (data) => {
-    // Broadcast message to all users in the chat room
     io.to(`chat-${data.chatId}`).emit('new-message', data);
   });
 
@@ -50,10 +45,8 @@ io.on('connection', (socket) => {
   });
 });
 
-// Make io available to routes
 app.set('io', io);
 
-// Allow CORS for Vite dev server
 app.use(
   cors({
     origin: "http://localhost:5173",
@@ -61,17 +54,15 @@ app.use(
   })
 );
 
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
+app.use(bodyParser.json({ limit: '10mb' }));
+app.use(bodyParser.urlencoded({ extended: true, limit: '10mb' }));
 
-// Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/leaves", leaveRoutes);
 app.use("/api/superadmin", superAdminRoutes);
 app.use("/api/authority", authorityRoutes);
 app.use("/api/chat", chatRoutes);
 
-// Health check
 app.get("/api/health", (req, res) => {
   res.json({ success: true, message: "Server is running" });
 });
@@ -83,13 +74,6 @@ httpServer.listen(PORT, () => {
   console.log(`Socket.IO server ready`);
 }).on('error', (err) => {
   if (err.code === 'EADDRINUSE') {
-    console.error(`\n❌ Error: Port ${PORT} is already in use!`);
-    console.error(`\n💡 Solutions:`);
-    console.error(`   1. Kill the process using port ${PORT}:`);
-    console.error(`      Windows: netstat -ano | findstr :${PORT}`);
-    console.error(`      Then: taskkill /PID <PID> /F`);
-    console.error(`   2. Or change the port in .env file: PORT=5001`);
-    console.error(`   3. Or find and stop the other Node.js process`);
     process.exit(1);
   } else {
     console.error(`Server error: ${err.message}`);

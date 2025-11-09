@@ -1,4 +1,3 @@
-// backend/routes/authority.js
 const express = require("express");
 const router = express.Router();
 const { getAllAuthorities } = require("../controllers/authorityController");

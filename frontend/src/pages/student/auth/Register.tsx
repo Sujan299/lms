@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
@@ -9,7 +9,7 @@ import { publicApi } from "../../../services/api";
 const Register = () => {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
-  const [serverOtp, setServerOtp] = useState("");
+  const [_, setServerOtp] = useState("");
   const [userData, setUserData] = useState({});
   const [requestingOtp, setRequestingOtp] = useState(false);
 
@@ -39,8 +39,8 @@ const Register = () => {
       .required("Required"),
     profileImage: Yup.mixed()
       .test("fileSize", "Image too large", (value) => {
-        if (!value) return true; // Allow empty
-        return value.size <= 5000000; // 5MB
+        if (!value) return true; 
+        return value.size <= 5000000;
       })
       .test("fileFormat", "Unsupported format", (value) => {
         if (!value) return true;
@@ -94,7 +94,6 @@ const Register = () => {
       if (res.data.success) {
         setRequestingOtp(false);
         const otp = res.data.otp;
-        // Show OTP in toast and alert for visibility
         toast.success(`OTP: ${otp} - Please check your email or use this OTP`, { duration: 8000 });
         setServerOtp(otp);
         setUserData(values);
@@ -127,7 +126,7 @@ const Register = () => {
               setRequestingOtp(true);
               handleApiSubmit(values); 
             } else {
-              handleFinalSubmit(values); // OTP check
+              handleFinalSubmit(values);
             }
           }}
         >

@@ -9,19 +9,24 @@ import { publicApi } from "../../../services/api";
 import type { User } from "../../../utils/types";
 
 const leaveTypes = [
-  "Sick Leave",
-  "Casual Leave",
+  "Emergency Leave",
   "Medical Leave",
-  "Maternity Leave",
-  "Other",
+  "Maternity/Paternity Leave",
+  "Family Leave",
+  "Examination Leave",
+  "Academic Leave",
+  "Casual Leave",
+  "Festival Leave",
+  "Vacation Leave",
+  "Project/Research Leave",
 ];
 
 const ApplyLeave = () => {
   const navigate = useNavigate();
   const [userData, setUserData] = useState<User | null>(null);
   const [authorities, setAuthorities] = useState<any[]>([]);
+  const [documentFile, setDocumentFile] = useState<File | null>(null);
 
-  // Fetch user data on component mount
   useEffect(() => {
     const fetchUserData = async () => {
       try {
@@ -61,8 +66,22 @@ const ApplyLeave = () => {
         toast.error("User data not available");
         return;
       }
-
-      const code = "123456"; 
+      let docData: any = undefined;
+      if (documentFile) {
+        const toBase64 = (file: File) => new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve((reader.result as string).split(',')[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+        const base64 = await toBase64(documentFile);
+        docData = {
+          name: documentFile.name,
+          type: documentFile.type,
+          data: base64
+        };
+      }
+      const code = "123456";
       // alert(`Your confirmation code is: ${code}`);
       
       // const enteredCode = prompt("Please enter the confirmation code:");
@@ -79,7 +98,8 @@ const ApplyLeave = () => {
         ...values,
         leaveType: values.leaveType === "Other" ? values.otherLeaveType : values.leaveType,
         toWhom: values.toWhom === "Other" ? values.otherAuthority : values.toWhom,
-        confirmationCode: code
+        confirmationCode: code,
+        document: docData,
       };
 
       const response = await api.post("/leaves/apply", payload);
@@ -100,9 +120,8 @@ const ApplyLeave = () => {
     }
   };
 
-  // Update validation schema
   const validationSchema = Yup.object({
-    leaveType: Yup.string().required("Leave type is required"),
+    leaveType: Yup.string ().required("Leave type is required"),
     otherLeaveType: Yup.string().when("leaveType", {
       is: "Other",
       then: (schema) => schema.required("Please specify leave type"),
@@ -145,7 +164,6 @@ const ApplyLeave = () => {
       <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-blue-50 to-cyan-100">
         <Toaster />
         <div className="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
-          {/* Back Button */}
           <button
             onClick={() => navigate(-1)}
             className="group mb-6 flex items-center space-x-2 text-gray-600 hover:text-blue-600 transition-colors duration-200"
@@ -170,7 +188,6 @@ const ApplyLeave = () => {
             >
               {({ isSubmitting, values, setFieldValue }) => (
                 <Form className="space-y-6">
-                  {/* Personal Information Section - Read Only */}
                   <div className="bg-gray-50 rounded-2xl p-6 space-y-4">
                     <h3 className="text-lg font-semibold text-gray-700 mb-4">Personal Information</h3>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -195,7 +212,6 @@ const ApplyLeave = () => {
                     </div>
                   </div>
 
-                  {/* Leave Details Section */}
                   <div className="bg-gray-50 rounded-2xl p-6 space-y-4">
                     <h3 className="text-lg font-semibold text-gray-700 mb-4">Leave Details</h3>
                     <div className="space-y-4">
@@ -225,26 +241,46 @@ const ApplyLeave = () => {
                         )}
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                          <label className="block mb-2 font-medium text-gray-700">From Date</label>
-                          <Field
-                            type="date"
-                            name="fromDate"
-                            className="w-full border border-gray-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-blue-400 focus:outline-none bg-white transition-shadow"
-                          />
-                          <ErrorMessage name="fromDate" component="div" className="text-sm text-red-500 mt-1" />
-                        </div>
-                        <div>
-                          <label className="block mb-2 font-medium text-gray-700">To Date</label>
-                          <Field
-                            type="date"
-                            name="toDate"
-                            className="w-full border border-gray-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-blue-400 focus:outline-none bg-white transition-shadow"
-                          />
-                          <ErrorMessage name="toDate" component="div" className="text-sm text-red-500 mt-1" />
-                        </div>
-                      </div>
+                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div>
+    <label className="block mb-2 font-medium text-gray-700">From Date</label>
+    <Field
+      type="date"
+      name="fromDate"
+      min={new Date().toISOString().split("T")[0]} 
+      className="w-full border border-gray-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-blue-400 focus:outline-none bg-white transition-shadow"
+      onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+        const selectedDate = e.target.value;
+        setFieldValue("fromDate", selectedDate);
+
+        if (values.toDate && new Date(values.toDate) <= new Date(selectedDate)) {
+          setFieldValue("toDate", "");
+        }
+      }}
+    />
+    <ErrorMessage name="fromDate" component="div" className="text-sm text-red-500 mt-1" />
+  </div>
+
+  <div>
+    <label className="block mb-2 font-medium text-gray-700">To Date</label>
+    <Field
+      type="date"
+      name="toDate"
+      min={
+        values.fromDate
+          ? (() => {
+              const nextDay = new Date(values.fromDate);
+              nextDay.setDate(nextDay.getDate() + 1);
+              return nextDay.toISOString().split("T")[0];
+            })()
+          : new Date().toISOString().split("T")[0]
+      }
+      className="w-full border border-gray-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-blue-400 focus:outline-none bg-white transition-shadow"
+    />
+    <ErrorMessage name="toDate" component="div" className="text-sm text-red-500 mt-1" />
+  </div>
+</div>
+
 
                       <div>
                         <label className="block mb-2 font-medium text-gray-700">Reason for Leave</label>
@@ -258,7 +294,19 @@ const ApplyLeave = () => {
                         <ErrorMessage name="reason" component="div" className="text-sm text-red-500 mt-1" />
                       </div>
 
-                      {/* Modified To Whom section */}
+                      <div>
+                        <label className="block mb-2 font-medium text-gray-700">Supporting Document (Optional)</label>
+                        <input
+                          type="file"
+                          accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.png,.webp,.txt"
+                          onChange={e => setDocumentFile(e.target.files?.[0] || null)}
+                          className="border border-gray-300 rounded-xl px-4 py-2 bg-white focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                        />
+                        {documentFile && (
+                          <div className="text-xs mt-2 text-gray-500">Selected: {documentFile.name}</div>
+                        )}
+                      </div>
+
                       <div>
                         <label className="block mb-2 font-medium text-gray-700">To Whom</label>
                         <Field

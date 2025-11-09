@@ -99,21 +99,17 @@ exports.getSuperAdminProfile = async (req, res) => {
 
 exports.getAuthorities = async (req, res) => {
   try {
-    // Pagination
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
 
-    // Search
     const searchTerm = req.query.search || '';
     const searchQuery = searchTerm ? buildSearchQuery(searchTerm, ['name', 'email', 'role']) : {};
 
-    // Filter by role
     const roleFilter = req.query.role && req.query.role !== 'all'
       ? { role: req.query.role }
       : {};
 
-    // Filter by status (if we add isActive field later)
     const query = {
       ...searchQuery,
       ...roleFilter
@@ -153,7 +149,6 @@ exports.createAuthority = async (req, res) => {
       });
     }
 
-    // Check if authority exists
     const exists = await Authority.findOne({ email });
     if (exists) {
       return res.status(400).json({
@@ -162,7 +157,6 @@ exports.createAuthority = async (req, res) => {
       });
     }
 
-    // Hash password
     const hashedPassword = await hashPassword(password);
 
     const authority = await Authority.create({
@@ -205,10 +199,8 @@ exports.updateAuthority = async (req, res) => {
       });
     }
 
-    // Update fields
     if (name) authority.name = name;
     if (email) {
-      // Check if email is already taken by another authority
       const emailExists = await Authority.findOne({ email, _id: { $ne: id } });
       if (emailExists) {
         return res.status(400).json({
@@ -309,16 +301,13 @@ exports.blockAuthority = async (req, res) => {
 
 exports.getAdminHistory = async (req, res) => {
   try {
-    // Pagination
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
 
-    // Search
     const searchTerm = req.query.search || '';
     const searchQuery = searchTerm ? buildSearchQuery(searchTerm, ['name', 'leaveType', 'reason']) : {};
 
-    // Status filter
     const statusFilter = req.query.status && req.query.status !== 'all'
       ? { status: req.query.status }
       : {};
